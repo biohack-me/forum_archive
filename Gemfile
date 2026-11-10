@@ -14,7 +14,6 @@ gem 'jquery-rails'
 gem 'terser'
 gem 'actionpack-action_caching'
 gem 'will_paginate'
-gem 'rack-attack'
 
 # Reduces boot times through caching; required in config/boot.rb
 gem 'bootsnap', require: false
