@@ -26,46 +26,48 @@ Their email, in addition to potentially being shown on their profile, is also us
 
 If they want to have their content removed they have two options:
 1. Keep user content - Invalidate/anonymize the user account and anonymize their content (it will show as being authored by `[Deleted User]`).
-In a rails console:
-```ruby
-user = User.find <id>
-user.anonymize!
-```
-or, in MySQL,
-```mysql
-delete from GDN_UserAuthentication where UserID=<id>;
-delete from GDN_UserRole where UserID=<id>;
-delete from GDN_Invitation where InsertUserID=<id> or AcceptedUserID=<id>;
-delete from GDN_Activity where InsertUserID=<id>;
-delete from GDN_Log where RecordUserID=<id> and Operation='Pending';
-delete from GDN_UserCategory where UserID=<id>;
-delete from GDN_BadgeAward where UserID=<id>;
-delete from GDN_UserPoints where UserID=<id>;
-delete from GDN_Draft where InsertUserID=<id>;
-update GDN_User set Name='[Deleted User]', Photo='', About='', Title='', Location='', Password=SUBSTRING(MD5(RAND()) FROM 1 FOR 16), HashMethod='Random', About='', Email=concat('user_',UserId,'@deleted.invalid'), ShowEmail='0', Gender='u', CountVisits=0, CountInvitations=0, CountNotifications=0, InviteUserID=null, DiscoveryText='', Preferences=null, Permissions=null, Attributes=null, DateSetInvitations=null, DateOfBirth=null, DateFirstVisit=null, DateLastActive=null, DateUpdated=SYSDATE(), InsertIPAddress=null, LastIPAddress=null, HourOffset='0', Score=null, Admin=0, Points=0, Deleted=1 where UserID=<id>;
-```
+
+   In a rails console:
+   ```ruby
+   user = User.find <id>
+   user.anonymize!
+   ```
+   or, in MySQL,
+   ```mysql
+   delete from GDN_UserAuthentication where UserID=<id>;
+   delete from GDN_UserRole where UserID=<id>;
+   delete from GDN_Invitation where InsertUserID=<id> or AcceptedUserID=<id>;
+   delete from GDN_Activity where InsertUserID=<id>;
+   delete from GDN_Log where RecordUserID=<id> and Operation='Pending';
+   delete from GDN_UserCategory where UserID=<id>;
+   delete from GDN_BadgeAward where UserID=<id>;
+   delete from GDN_UserPoints where UserID=<id>;
+   delete from GDN_Draft where InsertUserID=<id>;
+   update GDN_User set Name='[Deleted User]', Photo='', About='', Title='',    Location='', Password=SUBSTRING(MD5(RAND()) FROM 1 FOR 16),    HashMethod='Random', About='',  Email=concat('user_',UserId,'@deleted.invalid'),   ShowEmail='0', Gender='u',  CountVisits=0, CountInvitations=0,   CountNotifications=0, InviteUserID=null,  DiscoveryText='', Preferences=null,   Permissions=null, Attributes=null,  DateSetInvitations=null, DateOfBirth=null,   DateFirstVisit=null,  DateLastActive=null, DateUpdated=SYSDATE(),   InsertIPAddress=null, LastIPAddress=null, HourOffset='0', Score=null, Admin=0,   Points=0, Deleted=1 where UserID=<id>;
+   ```
 2. Blank user content - Invalidate/anonymize the user account and negate their content with a message stating the user has been deleted (In addition to changing the content author to `[Deleted User]`, their discussion and comment content will be replaced with `The user and all related content has been deleted.`). This gives a visual cue that there is missing information.
-In a rails console:
-```ruby
-user = User.find <id>
-user.anonymize!(remove_content: true)
-```
-or, in MySQL,
-```mysql
-delete from GDN_UserAuthentication where UserID=<id>;
-delete from GDN_UserRole where UserID=<id>;
-delete from GDN_Invitation where InsertUserID=<id> or AcceptedUserID=<id>;
-delete from GDN_Activity where InsertUserID=<id>;
-delete from GDN_Log where RecordUserID=<id> and Operation='Pending';
-delete from GDN_UserCategory where UserID=<id>;
-delete from GDN_BadgeAward where UserID=<id>;
-delete from GDN_UserPoints where UserID=<id>;
-delete from GDN_Draft where InsertUserID=<id>;
-delete from GDN_UserDiscussion where UserID=<id>;
-update GDN_User set Name='[Deleted User]', Photo='', About='', Title='', Location='', Password=SUBSTRING(MD5(RAND()) FROM 1 FOR 16), HashMethod='Random', About='', Email=concat('user_',UserId,'@deleted.invalid'), ShowEmail='0', Gender='u', CountVisits=0, CountInvitations=0, CountNotifications=0, InviteUserID=null, DiscoveryText='', Preferences=null, Permissions=null, Attributes=null, DateSetInvitations=null, DateOfBirth=null, DateFirstVisit=null, DateLastActive=null, DateUpdated=SYSDATE(), InsertIPAddress=null, LastIPAddress=null, HourOffset='0', Score=null, Admin=0, Points=0, Deleted=1, CountDiscussions=0, CountUnreadDiscussions=0, CountComments=0, CountDrafts=0, CountBookmarks=0 where UserID=<id>;
-update GDN_Discussion set Body="The user and all related content has been deleted.", Format="Deleted" where InsertUserID=<id>;
-update GDN_Comment set Body="The user and all related content has been deleted.", Format="Deleted" where InsertUserID=<id>;
-```
+
+   In a rails console:
+   ```ruby
+   user = User.find <id>
+   user.anonymize!(remove_content: true)
+   ```
+   or, in MySQL,
+   ```mysql
+   delete from GDN_UserAuthentication where UserID=<id>;
+   delete from GDN_UserRole where UserID=<id>;
+   delete from GDN_Invitation where InsertUserID=<id> or AcceptedUserID=<id>;
+   delete from GDN_Activity where InsertUserID=<id>;
+   delete from GDN_Log where RecordUserID=<id> and Operation='Pending';
+   delete from GDN_UserCategory where UserID=<id>;
+   delete from GDN_BadgeAward where UserID=<id>;
+   delete from GDN_UserPoints where UserID=<id>;
+   delete from GDN_Draft where InsertUserID=<id>;
+   delete from GDN_UserDiscussion where UserID=<id>;
+   update GDN_User set Name='[Deleted User]', Photo='', About='', Title='',   Location='', Password=SUBSTRING(MD5(RAND()) FROM 1 FOR 16),   HashMethod='Random', About='', Email=concat('user_',UserId,'@deleted.invalid'),   ShowEmail='0', Gender='u', CountVisits=0, CountInvitations=0,   CountNotifications=0, InviteUserID=null, DiscoveryText='', Preferences=null,   Permissions=null, Attributes=null, DateSetInvitations=null, DateOfBirth=null,   DateFirstVisit=null, DateLastActive=null, DateUpdated=SYSDATE(),   InsertIPAddress=null, LastIPAddress=null, HourOffset='0', Score=null, Admin=0,   Points=0, Deleted=1, CountDiscussions=0, CountUnreadDiscussions=0,   CountComments=0, CountDrafts=0, CountBookmarks=0 where UserID=<id>;
+   update GDN_Discussion set Body="The user and all related content has been   deleted.", Format="Deleted" where InsertUserID=<id>;
+   update GDN_Comment set Body="The user and all related content has been   deleted.", Format="Deleted" where InsertUserID=<id>;
+   ```
 **DO NOT** simply delete user data from the `GDN_User` table as this does not actually remove very much of their data or content, and may cause unexpected behavior in the archive.
 
 Obviously, if other users mention a deleted user by name or quote their content in their own comments, this will remain.
