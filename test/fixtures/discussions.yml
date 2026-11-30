@@ -44,3 +44,23 @@ three:
   Announce: 2
   Closed: 1
   Tags:
+four:
+  DiscussionID: 4
+  CategoryID: 2
+  InsertUserID: 8
+  Name: Discussion four
+  Body: Discussion four text
+  DateInserted: <%= 1.week.ago.to_fs(:db) %>
+  Announce: 2
+  Closed: 1
+  Tags:
+five:
+  DiscussionID: 5
+  CategoryID: 2
+  InsertUserID: 9
+  Name: Discussion five
+  Body: Discussion five text
+  DateInserted: <%= 1.week.ago.to_fs(:db) %>
+  Announce: 2
+  Closed: 1
+  Tags:

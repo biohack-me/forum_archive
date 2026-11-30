@@ -69,4 +69,51 @@ class UserTest < ActiveSupport::TestCase
     assert_equal '',            users(:two).skills
   end
 
+  should "hide user email" do
+    user = users(:seven)
+    assert user.show_email?
+    user.hide_email!
+    assert !user.show_email?
+  end
+
+  should "anonymize user, leaving content" do
+    user = users(:eight)
+    discussion = discussions(:four)
+    comment = comments(:three)
+    assert_equal 'DeleteMe1', user.name
+    assert_equal 'test8@biohack.me', user.email
+    assert !user.deleted?
+    assert_equal 'Discussion four text', discussion.body
+    assert_equal 'Comment three', comment.body
+    user.anonymize!
+    user.reload
+    discussion.reload
+    comment.reload
+    assert_equal '[Deleted User]', user.name
+    assert_equal 'user_8@deleted.invalid', user.email
+    assert user.deleted?
+    assert_equal 'Discussion four text', discussion.body
+    assert_equal 'Comment three', comment.body
+  end
+
+  should "anonymize user, removing content" do
+    user = users(:nine)
+    discussion = discussions(:five)
+    comment = comments(:four)
+    assert_equal 'DeleteMe2', user.name
+    assert_equal 'test9@biohack.me', user.email
+    assert !user.deleted?
+    assert_equal 'Discussion five text', discussion.body
+    assert_equal 'Comment four', comment.body
+    user.anonymize!(remove_content: true)
+    user.reload
+    discussion.reload
+    comment.reload
+    assert_equal '[Deleted User]', user.name
+    assert_equal 'user_9@deleted.invalid', user.email
+    assert user.deleted?
+    assert_equal 'The user and all related content has been deleted.', discussion.body
+    assert_equal 'The user and all related content has been deleted.', comment.body
+  end
+
 end

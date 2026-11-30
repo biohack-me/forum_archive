@@ -16,3 +16,15 @@ two:
   InsertUserID: 2
   Body: Comment two
   DateInserted: <%= 1.week.ago.to_fs(:db) %>
+three:
+  CommentID: 3
+  DiscussionID: 2
+  InsertUserID: 8
+  Body: Comment three
+  DateInserted: <%= 1.week.ago.to_fs(:db) %>
+four:
+  CommentID: 4
+  DiscussionID: 2
+  InsertUserID: 9
+  Body: Comment four
+  DateInserted: <%= 1.week.ago.to_fs(:db) %>

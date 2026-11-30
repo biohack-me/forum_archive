@@ -11,16 +11,27 @@ If you had an account on the forums and are in the archive and wish to have eith
 
 ## Care and feeding
 
-When former forum users want their data updated, this is possible directly in the database (e.g., with [phpMyAdmin](https://www.phpmyadmin.net/)).
+When former forum users want their data updated or removed, this is possible using a rails console (cd into the `forum_archive/current` directory and run `bin/rails c -e production`) or directly in the database.
 
-If they previously had their email visible on their profile and want it hidden, this can be done with:
+If they previously had their email visible on their profile and want it hidden, this can be done in a rails console with:
+```ruby
+user = User.find <id>
+user.hide_email!
+```
+or, in MySQL,
 ```mysql
-update GDN_User set ShowEmail=1 where UserID=<id>;
+update GDN_User set ShowEmail=0 where UserID=<id>;
 ```
 Their email, in addition to potentially being shown on their profile, is also used to pull [gravatar](https://gravatar.com/) avatars so should not be nullified for a non-deleted user.
 
 If they want to have their content removed they have two options:
 1. Keep user content - Invalidate/anonymize the user account and anonymize their content (it will show as being authored by `[Deleted User]`).
+In a rails console:
+```ruby
+user = User.find <id>
+user.anonymize!
+```
+or, in MySQL,
 ```mysql
 delete from GDN_UserAuthentication where UserID=<id>;
 delete from GDN_UserRole where UserID=<id>;
@@ -34,6 +45,12 @@ delete from GDN_Draft where InsertUserID=<id>;
 update GDN_User set Name='[Deleted User]', Photo='', About='', Title='', Location='', Password=SUBSTRING(MD5(RAND()) FROM 1 FOR 16), HashMethod='Random', About='', Email=concat('user_',UserId,'@deleted.invalid'), ShowEmail='0', Gender='u', CountVisits=0, CountInvitations=0, CountNotifications=0, InviteUserID=null, DiscoveryText='', Preferences=null, Permissions=null, Attributes=null, DateSetInvitations=null, DateOfBirth=null, DateFirstVisit=null, DateLastActive=null, DateUpdated=SYSDATE(), InsertIPAddress=null, LastIPAddress=null, HourOffset='0', Score=null, Admin=0, Points=0, Deleted=1 where UserID=<id>;
 ```
 2. Blank user content - Invalidate/anonymize the user account and negate their content with a message stating the user has been deleted (In addition to changing the content author to `[Deleted User]`, their discussion and comment content will be replaced with `The user and all related content has been deleted.`). This gives a visual cue that there is missing information.
+In a rails console:
+```ruby
+user = User.find <id>
+user.anonymize!(remove_content: true)
+```
+or, in MySQL,
 ```mysql
 delete from GDN_UserAuthentication where UserID=<id>;
 delete from GDN_UserRole where UserID=<id>;
@@ -53,9 +70,9 @@ update GDN_Comment set Body="The user and all related content has been deleted."
 
 Obviously, if other users mention a deleted user by name or quote their content in their own comments, this will remain.
 
-See the Vanilla source code([1](https://github.com/vanilla/vanilla/blob/2a966a61d9acd6dfdfc78510b4f2387b36756649/applications/dashboard/models/class.usermodel.php#L5325-L5464),[2](https://github.com/vanilla/vanilla/blob/2a966a61d9acd6dfdfc78510b4f2387b36756649/applications/vanilla/settings/class.hooks.php#L128-L256)) for more details on how vanilla handled deleting users, which is what the SQL above is based on.
+See the Vanilla source code for more details on how vanilla handled deleting users, which is what the SQL above is based on.
 
-After a user's content has been deleted from the database, it will likely sill show up on the website until the rails cache expires (see `CACHE_TIME` in `config/initializers/settings.rb`). To immediately clear all cached items, SSH into the server, open a rails console (cd into the `forum_archive/current` directory and run `bin/rails c -e production`), and run `Rails.cache.clear`.
+After a user's content has been deleted from the database, it will sill show up on the website as everything is cached indefinitely. To clear all cached items, SSH into the server, open a rails console (cd into the `forum_archive/current` directory and run `bin/rails c -e production`), and run `Rails.cache.clear`. This is only necessary if the database is manually modified - when the rails console and methods are used, the cache will be cleared as part of that operation.
 
 
 ## Development
