@@ -110,7 +110,7 @@ create user 'biohackme' identified by '<password>';
 grant all privileges on biohackme_vanilla.* to 'biohackme';
 grant all privileges on biohackme_vanilla_test.* to 'biohackme';
 ```
-(local development will need all database privileges to set up the database; in production only `select` is needed)
+(local development will need all database privileges to set up the database; in production only `select`, `update`, and `delete` are needed)
 
 If you have access to a `.sql` dump of the production forum database (e.g., you have access to our backups), you can now populate your development database (it will prompt you for the password you set up above):
 ```bash
